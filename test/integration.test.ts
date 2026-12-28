@@ -5,7 +5,9 @@ import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { generateAll } from './helpers';
 
-const hasPhp = spawnSync('php', ['--version'], { encoding: 'utf8' }).status === 0;
+const phpVersion = spawnSync('php', ['-r', 'echo PHP_VERSION_ID;'], { encoding: 'utf8' });
+const hasPhp = phpVersion.status === 0;
+const phpVersionId = hasPhp ? Number.parseInt(phpVersion.stdout.trim(), 10) || 0 : 0;
 const tempDir = mkdtempSync(join(tmpdir(), 'php-implement-method-'));
 
 afterAll(() => {
@@ -115,7 +117,9 @@ enum Status: string implements Labeled
     expect(result.source).toContain('return \'\';');
   });
 
-  it('lints PHP 8.5 and 8.6 source files that trigger generation', () => {
+  it.skipIf(phpVersionId < 80600)(
+    'lints PHP 8.5 and 8.6 source files that trigger generation',
+    () => {
     const source = `<?php
 interface Runner { public function run(string $value): string; public function reset(): void; }
 
@@ -135,5 +139,6 @@ class RunnerImpl implements Runner
     const result = generateAll([source], { targetName: 'RunnerImpl' });
     lint(result.source, 'modern');
     expect(result.source).toContain('public function run(string $value): string');
-  });
+    },
+  );
 });
