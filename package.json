@@ -1,0 +1,113 @@
+{
+  "name": "php-implement-method",
+  "displayName": "PHP Implement Method",
+  "description": "Implement unimplemented PHP interface methods in a class or enum from the VS Code editor context menu.",
+  "version": "0.1.0",
+  "publisher": "PavlenkoEvgeniy",
+  "author": "Pavlenko Evgeniy",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PavlenkoEvgeniy/vscode-php-implement-method.git"
+  },
+  "homepage": "https://github.com/PavlenkoEvgeniy/vscode-php-implement-method#readme",
+  "bugs": {
+    "url": "https://github.com/PavlenkoEvgeniy/vscode-php-implement-method/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0",
+    "node": ">=18"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "keywords": [
+    "php",
+    "interface",
+    "implement",
+    "method",
+    "stub",
+    "generator",
+    "oop"
+  ],
+  "icon": "images/icon.png",
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onLanguage:php"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "phpImplementMethod.implementInterfaceMethods",
+        "title": "Implement interface methods"
+      },
+      {
+        "command": "phpImplementMethod.implementAllInterfaceMethods",
+        "title": "Implement all interface methods"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "phpImplementMethod.implementInterfaceMethods",
+          "when": "editorLangId == php",
+          "group": "1_modification@23"
+        },
+        {
+          "command": "phpImplementMethod.implementAllInterfaceMethods",
+          "when": "editorLangId == php",
+          "group": "1_modification@24"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "phpImplementMethod.implementInterfaceMethods",
+          "when": "editorLangId == php"
+        },
+        {
+          "command": "phpImplementMethod.implementAllInterfaceMethods",
+          "when": "editorLangId == php"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "PHP Implement Method",
+      "properties": {
+        "phpImplementMethod.stubBody": {
+          "type": "string",
+          "enum": [
+            "throw",
+            "return"
+          ],
+          "enumDescriptions": [
+            "Generate a TODO comment and throw LogicException in non-void methods.",
+            "Generate a TODO comment and a safe placeholder return value where possible; class and intersection types still throw."
+          ],
+          "default": "throw",
+          "scope": "resource",
+          "markdownDescription": "Controls the body generated for unimplemented interface methods. `throw` (default) makes stubs fail loudly; `return` emits type-appropriate placeholder values (`0`, `''`, `false`, `[]`, `null`) and falls back to throwing for class, intersection, and `never` return types."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build",
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "package": "npm run build && vsce package"
+  },
+  "dependencies": {
+    "php-parser": "^3.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.2.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}
